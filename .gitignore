@@ -1,0 +1,13 @@
+# Generated build artifacts
+/build/*
+!/build/.gitkeep
+
+# Compiled files and images
+*.o
+*.a
+*.so
+*.elf
+*.iso
+
+# Debug output
+*.log
