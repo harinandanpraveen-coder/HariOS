@@ -2,6 +2,7 @@
 /build/*
 !/build/.gitkeep
 
+build-binutils/
 # Compiled files and images
 *.o
 *.a
