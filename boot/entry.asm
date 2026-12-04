@@ -13,6 +13,7 @@ extern kernel_main
 
 _start:
     cli
+    cld
 
     mov esp, stack_top
     and esp, 0xFFFFFFF0

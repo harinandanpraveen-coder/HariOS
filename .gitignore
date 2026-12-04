@@ -1,14 +1,27 @@
 # Generated build artifacts
 /build/*
 !/build/.gitkeep
-
 build-binutils/
-# Compiled files and images
+
+# Compiled files, dependencies, and images
 *.o
 *.a
 *.so
+*.d
+*.bin
+*.img
 *.elf
 *.iso
+*.map
+*.sym
 
-# Debug output
+# Debug output and temporary files
 *.log
+*.tmp
+
+# Editor and OS files
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store

@@ -1,3 +1,4 @@
+
 CROSS := i686-elf-
 CC := $(CROSS)gcc
 LD := $(CROSS)ld
@@ -15,9 +16,12 @@ ISO := $(BUILD)/minios.iso
 CFLAGS := -std=gnu11 -ffreestanding -O2 \
           -Wall -Wextra -fno-pie -fno-stack-protector \
           -fno-asynchronous-unwind-tables \
-          -mno-sse -mno-mmx -msoft-float
+          -mno-sse -mno-mmx -msoft-float \
+          -Iinclude -I.
 
-LDFLAGS := -T linker.ld -nostdlib
+LDFLAGS := -T linker.ld -nostdlib -no-pie -Wl,--build-id=none
+
+OBJS := $(BUILD)/entry.o $(BUILD)/main.o $(BUILD)/console.o $(BUILD)/keyboard.o
 
 .PHONY: all check iso run clean
 
@@ -29,13 +33,17 @@ $(BUILD):
 $(BUILD)/entry.o: boot/entry.asm | $(BUILD)
 	$(NASM) -f elf32 $< -o $@
 
-$(BUILD)/main.o: kernel/main.c | $(BUILD)
+$(BUILD)/main.o: kernel/main.c include/console.h include/keyboard.h | $(BUILD)
 	$(CC) $(CFLAGS) -c $< -o $@
 
-$(KERNEL): $(BUILD)/entry.o $(BUILD)/main.o linker.ld
-	$(CC) -T linker.ld -ffreestanding -nostdlib \
-	    -no-pie -Wl,--build-id=none \
-	    -o $@ $(BUILD)/entry.o $(BUILD)/main.o
+$(BUILD)/console.o: kernel/console.c include/console.h arch/x86/io.h | $(BUILD)
+	$(CC) $(CFLAGS) -c $< -o $@
+
+$(BUILD)/keyboard.o: drivers/keyboard.c include/keyboard.h arch/x86/io.h | $(BUILD)
+	$(CC) $(CFLAGS) -c $< -o $@
+
+$(KERNEL): $(OBJS) linker.ld
+	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ $(OBJS)
 
 check: $(KERNEL)
 	$(GRUB_FILE) --is-x86-multiboot $(KERNEL)
@@ -52,5 +60,4 @@ run: iso
 	$(QEMU) -cdrom $(ISO) -no-reboot -no-shutdown
 
 clean:
-	rm -rf $(BUILD)/entry.o $(BUILD)/main.o \
-	    $(KERNEL) $(ISO) $(ISO_ROOT)
+	rm -rf $(BUILD)
