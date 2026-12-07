@@ -1,4 +1,4 @@
-# Generated build artifacts
+# Generated build directory (keep its placeholder in version control)
 /build/*
 !/build/.gitkeep
 build-binutils/
@@ -14,6 +14,8 @@ build-binutils/
 *.iso
 *.map
 *.sym
+*.core
+core
 
 # Debug output and temporary files
 *.log
