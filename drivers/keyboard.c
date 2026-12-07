@@ -11,6 +11,7 @@ static int extended = 0;
 static int pause_bytes_remaining = 0;
 
 static const char normal_map[128] = {
+    //map without shift driver port code : char
     [0x02] = '1', [0x03] = '2', [0x04] = '3',
     [0x05] = '4', [0x06] = '5', [0x07] = '6',
     [0x08] = '7', [0x09] = '8', [0x0A] = '9',
@@ -43,6 +44,7 @@ static const char normal_map[128] = {
 };
 
 static const char shift_map[128] = {
+    //map w shift
     [0x02] = '!', [0x03] = '@', [0x04] = '#',
     [0x05] = '$', [0x06] = '%', [0x07] = '^',
     [0x08] = '&', [0x09] = '*', [0x0A] = '(',
@@ -81,7 +83,7 @@ void keyboard_initialize(void)
     extended = 0;
     pause_bytes_remaining = 0;
 
-    // Discard any stale bytes in the controller's output buffer (bounded).
+    // remocve excess byte frm buffer
     for (int i = 0; i < 256; i++) {
         uint8_t status = inb(KEYBOARD_STATUS_PORT);
         if (status == 0xFF || !(status & 1)) {

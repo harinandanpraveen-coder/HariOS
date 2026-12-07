@@ -19,13 +19,13 @@ extern void gdt_flush(const struct gdt_pointer *pointer);
 
 void gdt_initialize(void)
 {
-    /* Null descriptor. */
+    // Null descriptor. 
     gdt[0] = 0x0000000000000000ULL;
 
-    /* Kernel code: base 0, limit 4 GB, ring 0, executable/readable. */
+    // Kernel code: base 0, limit 4 GB, ring 0, executable/readable mem
     gdt[1] = 0x00CF9A000000FFFFULL;
 
-    /* Kernel data: base 0, limit 4 GB, ring 0, writable. */
+    // Kernel data: base 0, limit 4 GB, ring 0, writable mem
     gdt[2] = 0x00CF92000000FFFFULL;
 
     gdtr.limit = sizeof(gdt) - 1;

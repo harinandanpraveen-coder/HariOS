@@ -25,12 +25,14 @@ OBJS := $(BUILD)/entry.o \
         $(BUILD)/gdt.o \
         $(BUILD)/gdt_flush.o \
         $(BUILD)/main.o \
+		$(BUILD)/shell.o \
         $(BUILD)/console.o \
         $(BUILD)/keyboard.o \
-		$(BUILD)/idt.o \
-		$(BUILD)/idt_load.o \
-		$(BUILD)/interrupts.o \
-		$(BUILD)/interrupts_asm.o \
+        $(BUILD)/idt.o \
+        $(BUILD)/idt_load.o \
+        $(BUILD)/interrupts.o \
+        $(BUILD)/interrupts_asm.o \
+        $(BUILD)/pic.o
 
 .PHONY: all check iso run clean
 
@@ -42,7 +44,10 @@ $(BUILD):
 $(BUILD)/entry.o: boot/entry.asm | $(BUILD)
 	$(NASM) -f elf32 $< -o $@
 
-$(BUILD)/main.o: kernel/main.c include/console.h include/keyboard.h arch/x86/gdt.h | $(BUILD)
+$(BUILD)/main.o: kernel/main.c include/console.h include/keyboard.h include/shell.h arch/x86/gdt.h arch/x86/idt.h arch/x86/pic.h arch/x86/io.h | $(BUILD)
+	$(CC) $(CFLAGS) -c $< -o $@
+
+$(BUILD)/shell.o: kernel/shell.c include/shell.h include/console.h include/keyboard.h | $(BUILD)
 	$(CC) $(CFLAGS) -c $< -o $@
 
 $(BUILD)/console.o: kernel/console.c include/console.h arch/x86/io.h | $(BUILD)
@@ -69,6 +74,9 @@ $(BUILD)/interrupts.o: arch/x86/interrupts.c arch/x86/interrupts.h include/conso
 
 $(BUILD)/interrupts_asm.o: arch/x86/interrupts.asm | $(BUILD)
 	$(NASM) -f elf32 $< -o $@
+	
+$(BUILD)/pic.o: arch/x86/pic.c arch/x86/pic.h arch/x86/io.h | $(BUILD)
+	$(CC) $(CFLAGS) -c $< -o $@
 
 $(KERNEL): $(OBJS) linker.ld
 	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ $(OBJS)

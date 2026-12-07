@@ -3,7 +3,10 @@
 
 #define KERNEL_CODE_SELECTOR 0x08
 #define IDT_INTERRUPT_GATE   0x8E
+
 extern void (*isr_stub_table[32])(void);
+extern void (*irq_stub_table[16])(void);
+
 struct idt_entry {
     uint16_t offset_low;
     uint16_t selector;
@@ -39,7 +42,7 @@ static void idt_set_gate(uint8_t vector, uintptr_t handler_address)
 
 void idt_initialize(void)
 {
-    /* Clear all 256 entries. */
+    //clears all mem
     for (int i = 0; i < IDT_ENTRIES; i++) {
         idt[i].offset_low = 0;
         idt[i].selector = 0;
@@ -48,7 +51,7 @@ void idt_initialize(void)
         idt[i].offset_high = 0;
     }
 
-    /* Install exception handlers for vectors 0–31. */
+    //exp 1-31
     for (int i = 0; i < 32; i++) {
         idt_set_gate(
             (uint8_t)i,
@@ -56,11 +59,19 @@ void idt_initialize(void)
         );
     }
 
-    /* Prepare IDTR. */
+    
+    for (int i = 0; i < 16; i++) {
+    idt_set_gate(
+        (uint8_t)(32 + i),
+        (uintptr_t)irq_stub_table[i]
+    );
+}
+    
+
+
     idtr.limit = sizeof(idt) - 1;
     idtr.base = (uint32_t)(uintptr_t)&idt[0];
 
-    /* Load the completed IDT. */
     idt_load(&idtr);
 }
 
